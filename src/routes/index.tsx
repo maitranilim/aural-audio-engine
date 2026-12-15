@@ -574,16 +574,7 @@ function Home() {
         <AboutSection onReplayIntro={() => setTour(true)} />
 
         <footer className="pb-16 text-center text-xs text-subtle">
-          Made by{" "}
-          <a
-            href="https://x.com/confid_sh"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium text-muted underline decoration-line underline-offset-4 transition-[color,text-decoration-color] hover:text-fg hover:decoration-accent"
-            aria-label="confid on X (opens in a new tab)"
-          >
-            confid
-          </a>
+          Made by confid
         </footer>
       </div>
       {tour ? (
