@@ -14,6 +14,7 @@ import {
 } from "@/components/page-sections";
 import { ResultView } from "@/components/result-view";
 import { SavedMenu } from "@/components/saved-menu";
+import { VoiceRecorder } from "@/components/voice-recorder";
 import { SearchDock } from "@/components/search-dock";
 import { SiteHeader } from "@/components/site-header";
 import { ProgressBar } from "@/components/progress-bar";
@@ -459,6 +460,7 @@ function Home() {
               Type a title, tap a chip, or tap the mic while a song plays. Then scroll the method.
             </p>
             <div className="mt-7">{search}</div>
+            <VoiceRecorder disabled={mode !== "idle"} starting={startingRef} />
             <div className="mt-5 flex flex-wrap gap-2">
               {EXAMPLES.slice(0, 4).map((ex) => (
                 <button

@@ -208,6 +208,7 @@ const STOP_GRACE_MS = 4000;
 export async function beginRecording(
   opts: {
     maxMs?: number;
+    voice?: boolean;
     onVoiceStart?: () => void;
     /** Input level, 0–1, sampled every VOICE_SAMPLE_MS. */
     onLevel?: (level: number) => void;
@@ -228,7 +229,7 @@ export async function beginRecording(
     // cancellation removes anything the device itself is playing. All three
     // wreck an audio fingerprint, and a plain transcriber copes fine without.
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: {
+      audio: opts.voice ? true : {
         echoCancellation: false,
         noiseSuppression: false,
         autoGainControl: false,
@@ -236,7 +237,7 @@ export async function beginRecording(
       },
     });
   } catch (err) {
-    if (err instanceof DOMException && err.name === "NotAllowedError") throw err;
+    if (opts.voice || (err instanceof DOMException && err.name === "NotAllowedError")) throw err;
     stream = await navigator.mediaDevices.getUserMedia({ audio: true });
   }
 
@@ -287,24 +288,29 @@ export async function beginRecording(
     mimeType: settledType(),
   });
 
-  const finished = new Promise<{ blob: Blob; mimeType: string }>((resolve, reject) => {
+  const finished = new Promise<{ blob: Blob; mimeType: string }>((resolve) => {
     recorder.onerror = () => {
       release();
-      // Chunks already banked are still worth transcribing; only a recording
-      // that produced nothing at all is a real failure.
-      if (chunks.length > 0) resolve(collected());
-      else reject(new Error("Recording failed"));
+      resolve(collected());
+      opts.onAutoStop?.("device");
     };
     recorder.onstop = () => {
+      const unexpected = !released && !stopOnce;
       release();
       resolve(collected());
+      if (unexpected) opts.onAutoStop?.("device");
     };
   });
 
   try {
     recorder.start(250);
   } catch {
-    recorder.start();
+    try {
+      recorder.start();
+    } catch (err) {
+      release();
+      throw err;
+    }
   }
 
   const AudioContextCtor =
